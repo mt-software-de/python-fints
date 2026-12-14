@@ -28,3 +28,27 @@ def test_send_wraps_transport_errors():
 
     assert "request timed out" in str(excinfo.value)
     assert isinstance(excinfo.value.__cause__, requests.exceptions.Timeout)
+
+
+@pytest.mark.parametrize("kwargs, timeout", [
+    ({}, (10, 90)),
+    ({"timeout": 30}, 30),
+])
+def test_send_timeout(kwargs, timeout):
+    """A bank which does not answer does not block forever"""
+    from fints.client import FinTS3PinTanClient
+
+    client = FinTS3PinTanClient(
+        "12345678", "test1", "1234", "https://example.invalid/fints",
+        product_id="TEST-123", **kwargs,
+    )
+    sent = {}
+
+    def post(*args, **kwargs):
+        sent.update(kwargs)
+        raise requests.exceptions.Timeout("request timed out")
+
+    client.connection.session.post = post
+    with pytest.raises(FinTSConnectionError):
+        client.connection.send(DummyMessage())
+    assert sent["timeout"] == timeout
