@@ -6,9 +6,10 @@ requires = ["setuptools>=77.0"]
 name = "fints-oca"
 license = "LGPL-3.0-or-later"
 license-files = ["LICENSE.txt"]
-description = "Pure-python FinTS 3.0 (formerly known as HBCI) implementation, fork of fints maintained by the Odoo Community Association"
+description = "Pure-python FinTS 3.0 (formerly known as HBCI) implementation, fork of fints for the Odoo Community Association addons"
 readme = "README.md"
 authors = [{ name = "Raphael Michel", email = "mail@raphaelmichel.de" }]
+maintainers = [{ name = "mt-software-de" }]
 keywords = [
   "hbci",
   "banking",
@@ -37,6 +38,7 @@ dynamic = ["version"]
 
 [project.urls]
 "Homepage" = "https://github.com/mt-software-de/python-fints"
+"Issues" = "https://github.com/mt-software-de/python-fints/issues"
 "Upstream" = "https://github.com/raphaelm/python-fints"
 
 [tool.setuptools.dynamic]
