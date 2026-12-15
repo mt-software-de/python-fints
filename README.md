@@ -6,6 +6,8 @@ published on PyPI as `fints-oca`. It is imported as `fints` like the
 original, so only one of both can be installed. It runs on the Python and lxml
 versions of Odoo 18 (Python 3.10, lxml 4.8) and adds fixes for German banks
 which are not released upstream yet. Fixes are offered upstream as well.
+Its versions are the upstream version it is based on plus a fork number,
+e.g. 5.0.1.1.
 
 This is a pure-python implementation of FinTS (formerly known as HBCI), a
 online-banking protocol commonly supported by German banks.
