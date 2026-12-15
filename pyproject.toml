@@ -15,7 +15,7 @@ keywords = [
   "fints",
 ]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Intended Audience :: Other Audience",
   "Programming Language :: Python :: 3.10",
