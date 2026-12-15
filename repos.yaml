@@ -26,6 +26,8 @@
     - origin fix-password-protect-per-thread
     - origin feature-request-timeout
     - origin fix-vop-batch-result
+    # Based on fix-decoupled-poll-without-hitan
+    - origin fix-tan-dialog-aborted
     # Last: the packaging of the fork, not offered upstream
     - origin oca-packaging
   target: origin oca
