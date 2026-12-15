@@ -8,7 +8,8 @@
 # - A new change: a branch from upstream master, its new tests in a test
 #   file of its own (no conflicts with the other branches), a line below.
 # - A change merged upstream: remove its line.
-# - A release: the version on oca-packaging, rebuild, CI, then the tag.
+# - A release: the version on oca-packaging (scheme in README.md: upstream
+#   version plus fork number, e.g. 5.0.1.1), rebuild, CI, then the tag.
 #
 # The commits of the branches are rebased onto upstream master, without the
 # merges: a linear history of the changes.
