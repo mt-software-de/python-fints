@@ -1,0 +1,31 @@
+# Builds the branch oca of the fork fints-oca with git-aggregator
+# (https://github.com/acsone/git-aggregator), from upstream python-fints and
+# one branch per change. Each change is offered upstream from its branch.
+#
+#   gitaggregate -c repos.yaml          # build ./python-fints
+#   gitaggregate -c repos.yaml push     # build and force-push origin oca
+#
+# - A new change: a branch from upstream master, its new tests in a test
+#   file of its own (no conflicts with the other branches), a line below.
+# - A change merged upstream: remove its line.
+# - A release: the version on oca-packaging, rebuild, CI, then the tag.
+./python-fints:
+  remotes:
+    upstream: https://github.com/raphaelm/python-fints.git
+    origin: git@github.com:mt-software-de/python-fints.git
+  merges:
+    - upstream master
+    # https://github.com/raphaelm/python-fints/pull/228
+    - origin fix-end-bootstrap-mode
+    - origin fix-dialog-init-tan-response-hkidn
+    - origin fix-two-step-security-profile
+    - origin feature-max-command-versions
+    # Based on fix-end-bootstrap-mode
+    - origin fix-sca-retry-with-tan-segment
+    - origin fix-decoupled-poll-without-hitan
+    - origin fix-password-protect-per-thread
+    - origin feature-request-timeout
+    - origin fix-vop-batch-result
+    # Last: the packaging of the fork, not offered upstream
+    - origin oca-packaging
+  target: origin oca
