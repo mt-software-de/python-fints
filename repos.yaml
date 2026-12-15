@@ -3,12 +3,15 @@
 # one branch per change. Each change is offered upstream from its branch.
 #
 #   gitaggregate -c repos.yaml          # build ./python-fints
-#   gitaggregate -c repos.yaml push     # build and force-push origin oca
+#   gitaggregate -c repos.yaml -p       # build and force-push origin oca
 #
 # - A new change: a branch from upstream master, its new tests in a test
 #   file of its own (no conflicts with the other branches), a line below.
 # - A change merged upstream: remove its line.
 # - A release: the version on oca-packaging, rebuild, CI, then the tag.
+#
+# The commits of the branches are rebased onto upstream master, without the
+# merges: a linear history of the changes.
 ./python-fints:
   remotes:
     upstream: https://github.com/raphaelm/python-fints.git
@@ -37,4 +40,6 @@
     - origin feature-vop-polling
     # Last: the packaging of the fork, not offered upstream
     - origin oca-packaging
+  shell_command_after:
+    - git rebase --quiet upstream/master
   target: origin oca
