@@ -23,8 +23,11 @@ number; it never is 0, which pip would take for the upstream version itself.
 Changes compared to upstream
 ----------------------------
 
+Each change is a branch of its own, offered upstream. Which upstream pull
+request belongs to which change, and how the fork is built from them, is in
+[issue #1](https://github.com/mt-software-de/python-fints/issues/1).
+
 * End the bootstrap mode once the standing dialog is initialized
-  ([upstream #228](https://github.com/raphaelm/python-fints/pull/228))
 * Detect a TAN required for the dialog initialization in the response to HKIDN
 * Use security profile PIN:2 in the signature of two step methods
 * Allow to limit the version of a command with `max_command_versions`
@@ -34,8 +37,9 @@ Changes compared to upstream
 * Mask the PIN only in the thread which logs the message
 * Time out a request the bank does not answer
 * Verification of Payee: take the result of a batch from its payment status
-  report, poll a pending result and execute a full match right away, raise
-  the bank's texts when it rejects a transfer
+  report, poll a pending result and execute a full match right away, ask for
+  the confirmation of every other result, raise the bank's texts when it
+  rejects a transfer
 * Raise the error of the bank if it aborts the dialog in its answer to a TAN,
   do not end a dialog which the bank aborted (9800)
 * Raise the bank's text for a 9010 or a 9340 rejecting an order in an
