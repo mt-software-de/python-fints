@@ -50,6 +50,8 @@ request belongs to which change, and how the fork is built from them, is in
   instead of returning no transactions
 * Keep the text of MT940 transactions, e.g. a reference like RE-0000123,
   which was read as RE+0000123
+* Say that the selected TAN method is not allowed by the bank any more,
+  instead of "Authentication data wrong?"
 
 About python-fints
 ------------------
