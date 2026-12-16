@@ -465,8 +465,18 @@ class FinTS3Client:
             return self._send_with_possible_retry(dialog, seg, self._get_sepa_accounts)
 
     def _continue_fetch_with_touchdowns(self, command_seg, response):
-        for resp in response.response_segments(command_seg, *self._touchdown_args, **self._touchdown_kwargs):
-            self._touchdown_responses.append(resp)
+        # The fetch is kept on its dialog: a client restored with
+        # deconstruct() and resume_dialog() continues it, e.g. after a TAN
+        dialog = self._standing_dialog or getattr(self, '_touchdown_dialog', None)
+        fetch = getattr(dialog, 'touchdown_fetch', None)
+        if not fetch:
+            raise FinTSClientError(
+                "The fetch to continue is not known to the dialog. A fetch with a callable as "
+                "response processor can only be continued by the client object which started it."
+            )
+
+        for resp in response.response_segments(command_seg, *fetch['args'], **fetch['kwargs']):
+            fetch['responses'].append(resp)
 
         touchdown = None
         for response in response.responses(command_seg, '3040'):
@@ -474,35 +484,52 @@ class FinTS3Client:
             break
 
         if touchdown:
-            logger.info('Fetching more results ({})...'.format(self._touchdown_counter))
+            logger.info('Fetching more results ({})...'.format(fetch['counter']))
 
-        self._touchdown_counter += 1
+        fetch['counter'] += 1
         if touchdown:
-            seg = self._touchdown_segment_factory(touchdown)
-            return self._send_with_possible_retry(self._touchdown_dialog, seg, self._continue_fetch_with_touchdowns)
+            # The same command again, from the touchdown point on
+            seg = type(command_seg)(**{
+                name: getattr(command_seg, name) for name in command_seg._fields if name != 'header'
+            })
+            seg.touchdown_point = touchdown
+            return self._send_with_possible_retry(dialog, seg, self._continue_fetch_with_touchdowns)
         else:
-            return self._touchdown_response_processor(self._touchdown_responses)
+            dialog.touchdown_fetch = None
+            processor, processor_kwargs = fetch['response_processor'], {}
+            if isinstance(processor, tuple):
+                processor, processor_kwargs = processor
+            if isinstance(processor, str):
+                processor = getattr(self, processor)
+            return processor(fetch['responses'], **processor_kwargs)
 
     def _fetch_with_touchdowns(self, dialog, segment_factory, response_processor, *args, **kwargs):
         """Execute a sequence of fetch commands on dialog.
-        segment_factory must be a callable with one argument touchdown. Will be None for the
-        first call and contains the institute's touchdown point on subsequent calls.
-        segment_factory must return a command segment.
-        response_processor can be a callable that will be passed the return value of this function and can
-        return a new value instead.
+        segment_factory must be a callable with one argument touchdown, which is None: it returns
+        the command segment of the first call. The subsequent calls send the same command with the
+        institute's touchdown point.
+        response_processor will be passed the return value of this function and can return a new
+        value instead. It is the name of a method of the client, or a tuple of the name and
+        keyword arguments for it: the fetch can then be continued after pause_dialog() and
+        resume_dialog(), e.g. with a TAN which arrives in another process. A callable is accepted
+        as well, but only the client object which started the fetch can continue it.
         Extra arguments will be passed to FinTSMessage.response_segments.
         Return value is a concatenated list of the return values of FinTSMessage.response_segments().
         """
-        self._touchdown_responses = []
-        self._touchdown_counter = 1
-        self._touchdown = None
+        dialog.touchdown_fetch = {
+            'responses': [],
+            'counter': 1,
+            'response_processor': response_processor,
+            'args': args,
+            'kwargs': kwargs,
+        }
         self._touchdown_dialog = dialog
-        self._touchdown_segment_factory = segment_factory
-        self._touchdown_response_processor = response_processor
-        self._touchdown_args = args
-        self._touchdown_kwargs = kwargs
-        seg = segment_factory(self._touchdown)
+        seg = segment_factory(None)
         return self._send_with_possible_retry(dialog, seg, self._continue_fetch_with_touchdowns)
+
+    @staticmethod
+    def _response_handler_unchanged(responses):
+        return responses
 
     def _find_highest_supported_command(self, *segment_classes, **kwargs):
         """Search the BPD for the highest supported version of a segment."""
@@ -573,10 +600,7 @@ class FinTS3Client:
                 date_end=end_date,
                 touchdown_point=touchdown,
             ),
-            lambda responses: mt940_to_array(''.join(
-                [seg.statement_booked.decode('iso-8859-1') for seg in responses] +
-                ([seg.statement_pending.decode('iso-8859-1') for seg in responses if seg.statement_pending] if include_pending else [])
-        )),
+            ('_response_handler_get_transactions_mt940', {'include_pending': include_pending}),
             'HIKAZ',
             # Note 1: Some banks send the HIKAZ data in arbitrary splits.
             # So better concatenate them before MT940 parsing.
@@ -586,6 +610,13 @@ class FinTS3Client:
         )
         logger.info('Fetching done.')
         return response
+
+    @staticmethod
+    def _response_handler_get_transactions_mt940(responses, include_pending=False):
+        return mt940_to_array(''.join(
+            [seg.statement_booked.decode('iso-8859-1') for seg in responses] +
+            ([seg.statement_pending.decode('iso-8859-1') for seg in responses if seg.statement_pending] if include_pending else [])
+        ))
 
     @staticmethod
     def _response_handler_get_transactions_xml(responses):
@@ -617,7 +648,7 @@ class FinTS3Client:
                 touchdown_point=touchdown,
                 supported_camt_messages=SupportedMessageTypes(supported_camt_messages)
             ),
-            FinTS3Client._response_handler_get_transactions_xml,
+            '_response_handler_get_transactions_xml',
             'HICAZ'
         )
         logger.info('Fetching done.')
@@ -654,7 +685,7 @@ class FinTS3Client:
                     date_end=end_date,
                     touchdown_point=touchdown,
                 ),
-                lambda responses: responses,
+                '_response_handler_unchanged',
                 'DIKKU'
             )
 
@@ -700,7 +731,7 @@ class FinTS3Client:
                     account=hkwpd._fields['account'].type.from_sepa_account(account),
                     touchdown_point=touchdown,
                 ),
-                lambda responses: responses,  # TODO
+                '_response_handler_unchanged',  # TODO
                 'HIWPD'
             )
 
@@ -741,7 +772,7 @@ class FinTS3Client:
                     account=hkdbs._fields['account'].type.from_sepa_account(account),
                     touchdown_point=touchdown,
                 ),
-                lambda responses: responses,
+                '_response_handler_unchanged',
                 response_type,
             )
 
@@ -756,7 +787,7 @@ class FinTS3Client:
                 lambda touchdown: hkpro(
                     touchdown_point=touchdown,
                 ),
-                lambda responses: responses,
+                '_response_handler_unchanged',
                 'HIPRO',
             )
 
@@ -771,7 +802,7 @@ class FinTS3Client:
                 lambda touchdown: hkkom(
                     touchdown_point=touchdown,
                 ),
-                lambda responses: responses,
+                '_response_handler_unchanged',
                 'HIKOM'
             )
 
@@ -793,7 +824,7 @@ class FinTS3Client:
                     account=hkkau._fields['account'].type.from_sepa_account(account),
                     touchdown_point=touchdown,
                 ),
-                lambda response: response,
+                '_response_handler_unchanged',
                 'HIKAU'
             )
 
