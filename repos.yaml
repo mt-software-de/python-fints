@@ -39,6 +39,8 @@
     - origin fix-mt940-keep-text
     - origin fix-tan-mechanism-not-allowed
     - origin fix-tan-segment-rejected-bank-text
+    # Based on fix-tan-segment-rejected-bank-text
+    - origin fix-tan-rejected-login-accounts
     # The Verification of Payee: batch results, the bank's errors, polling.
     # Based on fix-tan-segment-rejected-bank-text
     - origin feature-vop-polling
