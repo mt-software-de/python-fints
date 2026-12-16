@@ -40,6 +40,8 @@ request belongs to which change, and how the fork is built from them, is in
   report, poll a pending result and execute a full match right away, ask for
   the confirmation of every other result, raise the bank's texts when it
   rejects a transfer
+* Verification of Payee at Consorsbank: confirm it with the TAN segment first,
+  and send an order for the execution which the bank only checked
 * Raise the error of the bank if it aborts the dialog in its answer to a TAN,
   do not end a dialog which the bank aborted (9800)
 * Raise the bank's text for a 9010 or a 9340 rejecting an order in an
