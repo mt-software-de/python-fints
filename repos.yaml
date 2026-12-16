@@ -29,15 +29,10 @@
     - origin fix-decoupled-poll-without-hitan
     - origin fix-password-protect-per-thread
     - origin feature-request-timeout
-    - origin fix-vop-batch-result
     # Based on fix-decoupled-poll-without-hitan
-    - origin fix-tan-dialog-aborted
-    - origin fix-9010-in-open-dialog
-    - origin fix-dialog-aborted-9800
-    - origin fix-9340-not-always-pin
-    # Based on fix-vop-batch-result
-    - origin fix-vop-bank-errors
-    # Based on fix-vop-bank-errors
+    - origin fix-dialog-aborted-by-bank
+    - origin fix-order-rejected-bank-text
+    # The Verification of Payee: batch results, the bank's errors, polling
     - origin feature-vop-polling
     # Last: the packaging of the fork, not offered upstream
     - origin oca-packaging
