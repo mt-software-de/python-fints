@@ -44,6 +44,8 @@
     # The Verification of Payee: batch results, the bank's errors, polling.
     # Based on fix-tan-segment-rejected-bank-text
     - origin feature-vop-polling
+    # Based on feature-vop-polling
+    - origin fix-consorsbank-vop-hktan-first
     # Last: the packaging of the fork, not offered upstream
     - origin oca-packaging
   shell_command_after:
