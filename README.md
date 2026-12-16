@@ -48,6 +48,8 @@ request belongs to which change, and how the fork is built from them, is in
   its data, e.g. when the TAN arrives in another request of a web app
 * Raise the bank's error for a fetch it rejects, e.g. after a wrong TAN,
   instead of returning no transactions
+* Keep the text of MT940 transactions, e.g. a reference like RE-0000123,
+  which was read as RE+0000123
 
 About python-fints
 ------------------
