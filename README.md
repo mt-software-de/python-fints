@@ -54,6 +54,9 @@ request belongs to which change, and how the fork is built from them, is in
   instead of "Authentication data wrong?"
 * Raise the bank's texts when it rejects the TAN segment of a command,
   e.g. for an unknown TAN medium, instead of a bare exception
+* Raise the bank's texts when it rejects the TAN of the login or of the
+  list of accounts without aborting the dialog, instead of taking the
+  login as confirmed
 
 About python-fints
 ------------------
