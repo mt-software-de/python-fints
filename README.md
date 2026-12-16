@@ -52,6 +52,8 @@ request belongs to which change, and how the fork is built from them, is in
   which was read as RE+0000123
 * Say that the selected TAN method is not allowed by the bank any more,
   instead of "Authentication data wrong?"
+* Raise the bank's texts when it rejects the TAN segment of a command,
+  e.g. for an unknown TAN medium, instead of a bare exception
 
 About python-fints
 ------------------

@@ -38,7 +38,9 @@
     - origin fix-fetch-rejected-by-bank
     - origin fix-mt940-keep-text
     - origin fix-tan-mechanism-not-allowed
-    # The Verification of Payee: batch results, the bank's errors, polling
+    - origin fix-tan-segment-rejected-bank-text
+    # The Verification of Payee: batch results, the bank's errors, polling.
+    # Based on fix-tan-segment-rejected-bank-text
     - origin feature-vop-polling
     # Last: the packaging of the fork, not offered upstream
     - origin oca-packaging
