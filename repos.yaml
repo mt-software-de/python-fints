@@ -23,6 +23,7 @@
     - origin fix-end-bootstrap-mode
     - origin fix-dialog-init-tan-response-hkidn
     - origin fix-two-step-security-profile
+    - origin feature-max-command-versions
     # Based on fix-end-bootstrap-mode
     - origin fix-sca-retry-with-tan-segment
     - origin fix-decoupled-poll-without-hitan
