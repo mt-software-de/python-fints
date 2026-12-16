@@ -34,6 +34,8 @@
     - origin fix-order-rejected-bank-text
     # https://github.com/raphaelm/python-fints/issues/125
     - origin fix-resume-fetch-after-tan
+    # Based on fix-resume-fetch-after-tan
+    - origin fix-fetch-rejected-by-bank
     # The Verification of Payee: batch results, the bank's errors, polling
     - origin feature-vop-polling
     # Last: the packaging of the fork, not offered upstream
