@@ -44,6 +44,8 @@ request belongs to which change, and how the fork is built from them, is in
   do not end a dialog which the bank aborted (9800)
 * Raise the bank's text for a 9010 or a 9340 rejecting an order in an
   initialized dialog, instead of taking it for a wrong PIN
+* Continue a fetch which was paused for a TAN with a client restored from
+  its data, e.g. when the TAN arrives in another request of a web app
 
 About python-fints
 ------------------
