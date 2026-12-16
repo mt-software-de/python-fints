@@ -46,6 +46,8 @@ request belongs to which change, and how the fork is built from them, is in
   initialized dialog, instead of taking it for a wrong PIN
 * Continue a fetch which was paused for a TAN with a client restored from
   its data, e.g. when the TAN arrives in another request of a web app
+* Raise the bank's error for a fetch it rejects, e.g. after a wrong TAN,
+  instead of returning no transactions
 
 About python-fints
 ------------------
